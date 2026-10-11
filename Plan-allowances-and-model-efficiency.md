@@ -2,21 +2,19 @@ How much work the three $20 plans buy, estimated from T3 Code's local usage reco
 
 All dollar figures are **API-equivalent**: the tokens priced at public API list rates. They are not charges on top of the subscription. They are a way to compare plans whose limits are only shown as usage percentages.
 
-## Bottom line
+## Summary
 
-| Plan | Price/month | Est. tokens/month | API-equivalent/month | Benchmark tasks/month, main model |
-|---|---:|---:|---:|---:|
-| ChatGPT Plus (Codex) | $20.00 | 1.19B | ~$247 | ~1,950 (GPT-6.1-Sol high) |
-| Claude Pro | $20.00 | 2.24B | ~$1,026 | ~2,660 (Opus 5.5 high) |
-| Google AI Pro (Antigravity) | $19.99 | 14.80B | ~$2,601 | ~10,000 (Gemini 3.8 Flash medium) |
+| Plan | Price/month | Est. tokens/month | API-equivalent/month | Main-model tasks/month | Quick-model tasks/month |
+|---|---:|---:|---:|---:|---:|
+| ChatGPT Plus (Codex) | $20.00 | 1.19B | ~$247 | ~1,950 (Sol high) | ~30,300 (Luna medium) |
+| Claude Pro | $20.00 | 2.24B | ~$1,026 | ~2,660 (Opus 5.5 high) | ~59,500 (Haiku 5.5 medium) |
+| Google AI Pro (Antigravity) | $19.99 | 14.80B | ~$2,601 | ~10,000 (Gemini 3.8 Flash medium) | Same model |
 
 - **Google AI Pro buys the most by far,** but Gemini spends it fast. It processes 1.8× Sol's tokens per task and writes 10× Sol's output. Its 10.5× API-equivalent allowance over ChatGPT Plus becomes about 5× as many tasks, not the 12× that raw token allowances suggest.
 - **Claude Pro is worth about 4× ChatGPT Plus in API-equivalent dollars.** Opus costs 3× Sol per task, so the two plans run a similar number of solo tasks.
-- **Cheap workers stretch a plan furthest:**
-  - Haiku: about 60,000 tasks/month on Claude Pro.
-  - Luna: about 30,000 on ChatGPT Plus.
+- **Quick models draw from their own plan:** Luna uses ChatGPT Plus; Haiku uses Claude Pro. The table gives each model the entire estimated allowance for the broader benchmark mix. These are alternative allocations of one shared pool, so the task counts cannot be added.
 - **Delegating also stretches the heavy model's plan:** a non-polling Sol heavy with a Haiku or Gemini worker runs about 5,900 tasks/month, 3× Sol solo.
-- **Medium effort is the right default for workers.** xhigh used 27–32% more worker tokens for no reliable quality gain.
+- **Medium is a practical worker default in this sample.** On three paired instant jobs, xhigh used 27–32% more worker tokens and 31–51% more worker API-equivalent cost. Haiku tied; Luna recovered one additional summary fact. One run per job does not establish a reliable quality gain.
 
 ## Plan allowance estimates
 
@@ -66,7 +64,22 @@ A task is one completed benchmark job from the [offloading benchmark](Offloading
 - **Cost-adjusted** = monthly API-equivalent allowance ÷ API-equivalent cost per task. It weighs fresh input, cached input and output at each model's prices.
 - **Token-only** = monthly token allowance ÷ tokens per task. It treats every token alike, which flatters models whose tokens are mostly cheap cache reads.
 
-Neither column is an official limit, and subscription quota weights need not match API prices. The two columns bracket the estimate. The cost-adjusted one is the better guide when switching models, because the quota was calibrated on a different model mix. Cross-model figures (Luna, Haiku) are less firm than those for each plan's main model.
+Neither column is an official limit. They are separate assumptions, not confidence bounds. The cost-adjusted column assumes subscription model weights follow API-equivalent consumption. The token-only column assumes every processed token has equal quota weight. Neither assumption was calibrated against a Luna-only or Haiku-only weekly meter, so quick-model estimates are less firm than the main-model estimates.
+
+Each row allocates the whole plan allowance to that model. If you mix models, they share the allowance; do not add their row capacities.
+
+### Quick-model capacity on instant simple jobs
+
+These are the later paired runs: one build-error report, one interrupted-CI report, and one long session summary per model and effort. The log replays emit their original bytes immediately. The monthly allowance estimates above are unchanged.
+
+| Plan / worker | Effort | Runs | Tokens/task | API-equivalent/task | Tasks/month (cost-adjusted) | Tasks/month (token-only) |
+|---|---|---:|---:|---:|---:|---:|
+| ChatGPT Plus / GPT-6-Luna | medium | 3 | 185k | $0.0055 | ~44,710 | ~6,431 |
+| ChatGPT Plus / GPT-6-Luna | xhigh | 3 | 235k | $0.0083 | ~29,574 | ~5,080 |
+| Claude Pro / Haiku 5.5 | medium | 3 | 330k | $0.0468 | ~21,915 | ~6,787 |
+| Claude Pro / Haiku 5.5 | xhigh | 3 | 435k | $0.0612 | ~16,760 | ~5,151 |
+
+Keep this workload separate from the eight-job benchmark above. Haiku medium gives about 59,500 worker tasks/month on the broader mix, but about 21,900 on this three-job mix. Here the long summary accounts for one-third of tasks instead of about one-eleventh. It also crosses Haiku's above-100k prompt tier and creates a large one-hour cache entry. The task mix changes the estimate even when effort stays the same.
 
 **Real investigation tasks** use far more than benchmark jobs. These are completed delegated runs from T3 history, not a controlled comparison:
 
@@ -95,27 +108,61 @@ A delegated job charges the heavy model's plan and the worker's plan separately.
 - **Opus gains about 1.5×.** Each delegation still carries Opus's start-up cost of about $0.25.
 - **Worker plans have room to spare.** Haiku on Claude Pro could carry about 60,000 tasks and Gemini about 10,000, so the heavy model's plan sets the ceiling.
 
+### Measured Sol/high coordination on the instant jobs
+
+These use each instant run's measured Sol parent cost, rather than substituting the separate $0.042 non-polling floor. Parent costs averaged about $0.08 per job.
+
+| Sol/high + worker | Required plans | Tasks/month (cost-adjusted) | Tasks/month (token-only) | Limiting plan under cost assumption |
+|---|---|---:|---:|---|
+| Sol/high + Luna/medium | ChatGPT Plus | ~2,864 | ~3,100 | ChatGPT Plus |
+| Sol/high + Luna/xhigh | ChatGPT Plus | ~2,787 | ~2,551 | ChatGPT Plus |
+| Sol/high + Haiku 5.5/medium | ChatGPT Plus, Claude Pro | ~3,012 | ~6,589 | ChatGPT Plus |
+| Sol/high + Haiku 5.5/xhigh | ChatGPT Plus, Claude Pro | ~3,141 | ~4,902 | ChatGPT Plus |
+
+- Sol and Luna both consume Plus. Add their costs before dividing the Plus allowance.
+- Sol and Haiku use separate pools. Compute capacity for Plus and Claude Pro separately, then take the smaller count.
+- Under the API-cost assumption, Plus limits all four measured instant workflows. The worker-only counts in the preceding table exclude coordination.
+- Parent cache variation is larger than the small medium/xhigh whole-workflow cost differences. The apparent difference in workflow capacity is inconclusive and does not show xhigh increasing capacity.
+
 ## Worker effort: medium vs xhigh
 
 Sol (high) coordinated Haiku 5.5 and GPT-6-Luna at medium and at xhigh on three jobs (build-medium, ci-killed and the session summary), with instant log replay.
 
-| Worker | Effort | Mean quality | Worker tokens/task | Worker API-equivalent/task |
-|---|---|---:|---:|---:|
-| Luna | medium | 0.928 | 185k | $0.0055 |
-| Luna | xhigh | 0.942 | 235k | $0.0083 |
-| Haiku | medium | 0.971 | 330k | $0.0468 |
-| Haiku | xhigh | 0.971 | 435k | $0.0612 |
+| Worker | Effort | Original key-match quality | Reviewed quality | Worker tokens/task | Worker API-equivalent/task |
+|---|---|---:|---:|---:|---:|
+| Luna | medium | 0.928 | 0.913 | 185k | $0.0055 |
+| Luna | xhigh | 0.942 | 0.928 | 235k | $0.0083 |
+| Haiku 5.5 | medium | 0.971 | 0.986 | 330k | $0.0468 |
+| Haiku 5.5 | xhigh | 0.971 | 0.986 | 435k | $0.0612 |
 
-- **Haiku tied.** Both efforts scored 1.00 on both log jobs and 22/23 on the summary when judged by hand.
-- **Luna gained one summary fact at xhigh,** but read different parts of the transcript in each run, so the gain may come from coverage rather than effort. Its older timed medium runs scored the same 0.942.
-- **xhigh cost more:** +27% worker tokens and +51% worker cost for Luna, +32% and +31% for Haiku. The worker is a small part of the whole job, though. Run-to-run variation in the parent's caching was larger than the effort effect.
+The two log jobs scored 1.000 in every setting, including exact warning counts and build fanout. Only the summaries separated the settings.
 
-This is one attempt per job and effort, so treat medium as a practical default, not a ranking.
+| Summary worker | Medium keyword | Xhigh keyword | Medium reviewed | Xhigh reviewed |
+|---|---:|---:|---:|---:|
+| Luna | 18/23 | 19/23 | 17/23 | 18/23 |
+| Haiku 5.5 | 21/23 | 21/23 | 22/23 | 22/23 |
+
+Semantic review corrected four keyword-scoring errors. Luna's summaries described a no-lyrics policy, which the matcher incorrectly credited as a lyric-overlap validation. The matcher missed Haiku's explicit "3-gram check" and "must really run Codex" correction. The original scores remain available for comparison with the older timed runs, whose summaries were not semantically rescored.
+
+- **Haiku tied at both efforts.** Both summaries recovered 22/23 weighted points after review.
+- **Luna gained one summary fact at xhigh.** It read different parts of the transcript in each run, so coverage may explain the gain. Its older timed medium runs had the same original 0.942 mean as the new xhigh runs.
+- **Worker consumption increased at xhigh.** Luna used 26.6% more processed tokens and 51.2% more API-equivalent cost than its fresh medium control. Haiku used 31.8% more tokens and 30.8% more cost.
+- **Haiku summary cost is dominated by the large prompt.** One above-100k, one-hour cache write accounts for about $0.103 of the medium summary's $0.118 and $0.116 of the xhigh summary's $0.149. The xhigh run also generated more output and made another request.
+
+This is one attempt per job and effort. Medium remains a practical default for these simple tasks, not a statistically established ranking. Whole-workflow differences are inconclusive because Sol parent caching varies between runs.
+
+### Execution and scoring checks
+
+- The final dataset contains 12 scored trials: two workers, two effort settings, and three jobs. All eight CI/build outputs matched their original log bytes and expected exit codes.
+- Codex native turn-context records confirm Luna medium/xhigh and Sol/high. All six Haiku SDK request records confirm the assigned model and medium/xhigh setting. These are client-side request values; server-applied effort is not independently observable.
+- Two Haiku summary attempts were excluded. A quota-failed worker automatically resumed after reset despite its parent's cancellation. The retry reused its directory and read the earlier summary. The scored replacement used a fresh directory.
+- The 12 scored workflows consumed 6,125,742 processed tokens, worth $1.3288 at API-equivalent rates. The two excluded attempts added 963,301 tokens and $0.3413. These totals exclude the orchestrator and review agent.
+- One Luna medium worker searched outside its task folder for AGENTS.md. The search returned no files. Its report was correct, but the protocol violation remains recorded.
 
 ## Caveats
 
 - **Usage limits, not contracts.** These plans publish usage limits, not fixed token or dollar allowances. The estimates assume the weekly meter scales roughly linearly with this workload and can be used in full. Five-hour windows still limit how fast the allowance can be spent.
 - **Meters are account-wide.** Usage from the web or other devices doesn't appear in T3's records, so the allowances may be understated.
 - **Timed replays inflate Codex workers.** Benchmark jobs replayed their logs over 3–5 minutes. Codex models pay a request for each shell yield while waiting, about 10 extra requests per job. Claude Code's Bash blocks through the wait in one call. Sol's and Luna's per-task tokens are therefore higher than pure analysis would need. Sol solo would likely go further than 1,951 tasks/month on instant jobs.
-- **Small sample.** The quota window is 48 hours, with 11–22 benchmark runs per model. The jobs are easy enough that quality barely separates the models.
+- **Small sample.** The allowance calibration covers 48 hours. The broader benchmark has 11–22 runs per model, while the later instant comparison has one run per job and effort. The log jobs are easy enough that quality reaches a ceiling.
 - **No Fable data.** There is no comparable Fable benchmark, so no Fable task count is given.
