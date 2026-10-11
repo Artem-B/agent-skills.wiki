@@ -13,7 +13,7 @@ All dollar figures are **API-equivalent**: the tokens priced at public API list 
 - **Google AI Pro buys the most by far,** but Gemini spends it fast. It processes 1.8× Sol's tokens per task and writes 10× Sol's output. Its 10.5× API-equivalent allowance over ChatGPT Plus becomes about 5× as many tasks, not the 12× that raw token allowances suggest.
 - **Claude Pro is worth about 4× ChatGPT Plus in API-equivalent dollars.** Opus costs 3× Sol per task, so the two plans run a similar number of solo tasks.
 - **Quick models draw from their own plan:** Luna uses ChatGPT Plus; Haiku uses Claude Pro. The table gives each model the entire estimated allowance for the broader benchmark mix. These are alternative allocations of one shared pool, so the task counts cannot be added.
-- **Delegating also stretches the heavy model's plan:** a non-polling Sol heavy with a Haiku or Gemini worker runs about 5,900 tasks/month, 3× Sol solo.
+- **Delegating also stretches the heavy model's plan:** a non-polling Sol heavy with a Haiku or Gemini worker runs about 5,900 tasks/month, 3× Sol solo. In the measured runs Sol polled for the result, and the same pairings managed only 2,000–3,100.
 - **Medium is a practical worker default in this sample.** On three paired instant jobs, xhigh used 27–32% more worker tokens and 31–51% more worker API-equivalent cost. Haiku tied; Luna recovered one additional summary fact. One run per job does not establish a reliable quality gain.
 
 ## Plan allowance estimates
@@ -107,6 +107,8 @@ A delegated job charges the heavy model's plan and the worker's plan separately.
 - **Sol triples its capacity by delegating,** as long as it blocks rather than polls. With polling, Sol + Gemini managed only about 2,300 tasks/month.
 - **Opus gains about 1.5×.** Each delegation still carries Opus's start-up cost of about $0.25.
 - **Worker plans have room to spare.** Haiku on Claude Pro could carry about 60,000 tasks and Gemini about 10,000, so the heavy model's plan sets the ceiling.
+
+On the broader benchmark mix, the original runs, in which Sol polled `task_status` (~$0.11 per job), give about 2,170 tasks/month for Sol + Haiku, 2,289 for Sol + Gemini and 1,996 for Sol + Luna. All are limited by ChatGPT Plus and barely above Sol solo's 1,951. Opus + Gemini comes to about 3,916, limited by Claude Pro.
 
 ### Measured Sol/high coordination on the instant jobs
 
